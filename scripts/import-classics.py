@@ -157,6 +157,14 @@ def compile_one(p, mobile, d):
                     for key,value in list(tagged.attrs.items()):
                         if isinstance(value,str) and 'url(#'+ident+')' in value:tagged[key]=value.replace('url(#'+ident+')','url(#'+scoped+')')
                 element['id']=scoped
+    if p=='coal' and mobile:
+        support=kids[4]
+        trigger=support.select_one('.br0-d')
+        trigger.name='button'
+        trigger['aria-label']='Abrir chat'
+        trigger['style']+=';border:0;padding:0'
+        sanitize(support)
+        h.append(support.extract())
     sheet=[]
     for entry in d['styles']:
         href=entry['href'] or '';v=entry['css'] or ''
