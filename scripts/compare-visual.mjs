@@ -113,14 +113,14 @@ try{
           const canvas=document.createElement('canvas');canvas.width=left.width;canvas.height=left.height;
           const ctx=canvas.getContext('2d',{willReadFrequently:true});
           const pixels=img=>{ctx.drawImage(img,0,0);return ctx.getImageData(0,0,canvas.width,canvas.height);};
-          const first=pixels(left),second=pixels(right),points=[];let changed=0;
+          const first=pixels(left),second=pixels(right),points=[],few=[];let changed=0;
           for(let i=0;i<first.data.length;i+=4){
             const delta=first.data[i]!==second.data[i]||first.data[i+1]!==second.data[i+1]||first.data[i+2]!==second.data[i+2];
-            if(delta){changed++;const pos=i/4,x=pos%canvas.width,y=Math.floor(pos/canvas.width);if(x%8===4&&y%8===4)points.push([x,y]);}
+            if(delta){changed++;const pos=i/4,x=pos%canvas.width,y=Math.floor(pos/canvas.width);if(changed<=128)few.push([x,y]);if(x%8===4&&y%8===4)points.push([x,y]);}
             first.data[i]=delta?255:0;first.data[i+1]=0;first.data[i+2]=delta?100:0;
           }
           ctx.putImageData(first,0,0);
-          return {changed,points,pixels:canvas.width*canvas.height,png:canvas.toDataURL().split(',')[1]};
+          return {changed,points:changed<=128?few:points,pixels:canvas.width*canvas.height,png:canvas.toDataURL().split(',')[1]};
         },[before.toString('base64'),after.toString('base64')]);
         if(difference.points.length && (view==='lobby'||preset==='ember')){
           const describe=async target=>target.evaluate((body,points)=>{
