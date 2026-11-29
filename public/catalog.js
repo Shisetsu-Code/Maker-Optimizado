@@ -63,6 +63,7 @@ function request(state,preview,offset=0){
     top:state.top,source_only:Boolean(endpoint),preview,offset});
 }
 // Display counts authored by the original Flare demonstration.
+const coalDemoCovers={"ALMIGHTY REELS - Power of Zeus":"bd6169398f6a67d1a5d4fb74693c88721cd0fb33.webp","Age of Olympus: Apollo":"4fc121b1a7736714555eefeb74217003c5db60df.webp","Zeus Divine Multipliers":"840e7eadb9287921b4bc362f6672c9b8259928d9.webp","Million Zeus":"8e14757682d0bdce74b13c3f891494c305050606.webp","Rise of Olympus":"c7667477452496deb9c9f35e98dc47c698c943ec.webp","Gates of Olympus":"434d8b34db59afcf63205ca120a8453a126763bf.webp","Sweet Bonanza":"ed8adf15675f45940e6695891292b5e19a846a62.webp","Fortune Tiger":"5838f407e17892f42a6210429cce32b0a304ef8a.webp","Mahjong Ways":"9c98051f6221a417b69665e16ff8c463f5071413.webp","The Dog House Megaways":"6a02ee32afb735a111f4be73812f5412c17f9909.webp"};
 const flareDemoAudience=new Map([["Rich Wilde and the Book of Dead","517"],["Fortune Tiger","928"],["Aviator","1.339"],["Book of Ra Deluxe","1.750"],["Shining Crown","2.161"],["Reactoonz","172"],["Jammin’ Jars","583"],["Sizzling Hot Deluxe","994"],["Fortune Ox","1.405"],["40 Super Hot","1.816"],["Rise of Olympus","2.227"],["Power of Olympus","238"]]);
 // Intrinsic sizes let the offline document reproduce the original framing before media load.
 const flareSizes={"6c3c014765f3f4cf36bcc5e8b99cb3c3572efbea.webp":[659,623],"5a3a6af9cf88da6ea036ddae7184581512d312a4.webp":[2879,1952],"64aa97e552f027c65aca83a68311b3d8b21ddeed.webp":[740,740],"e0c20883045d80c86ed1fec594c5368f4852478a.webp":[1094,1059],"b86a63ef2d9187f3b1a2086e1fcb6588b8699c8b.webp":[588,392],"c35404f3c4a50e24376dea59554be661a1b7f5c3.webp":[740,740],"bced3a505c90b295e30a6c749ba043d65a73e9f5.webp":[600,800],"5838f407e17892f42a6210429cce32b0a304ef8a.webp":[600,800],"6893270fb23d475f85b306c9602bb6077a9ad614.webp":[600,800],"d9695f648608a110b0439133a67de212eceb139f.webp":[600,800],"f02418e1e6ea2d9a15050d1511e268dad635530e.webp":[600,800],"e742dfceb799acd501cb67e1a69c3d05354f7ba5.webp":[600,800],"63d84fd31e8fe41f729029959304d648403e5a9d.webp":[600,800],"33e46aed7e15429ac1b5f7dcac8b115bbcd6b872.webp":[600,800],"8ab1178eda1d10724061f941d506ebe6daeac99b.webp":[600,800],"fb63a2f2d7ed63c81074fb08bede8a9e625343ef.webp":[600,800],"cf365cbe8b90604f7ec488cc5a87eab1e45dd253.webp":[600,800],"84296a075927f16835ef13cc01b6c04b6dcd5810.webp":[600,800],"04649a4a1c56e94893544fe892a95638da397dae.webp":[600,800],"e7d77efe6e2b6077a3ffaf4f12b40967ec10d2bd.webp":[600,800]};
@@ -100,7 +101,7 @@ function classicShelf(doc,studio,meta){
   const provisional=!endpoint&&selection?.games==null&&selection?.providers==null;
   const authored=provisional&&meta.groups.some(group=>group.id==='original-recommendations');
   const popular=provisional&&meta.groups.some(group=>group.id==='original-popular');
-  const result=JSON.parse(studio.catalog_page(JSON.stringify({source_only:Boolean(endpoint),group:authored?'original-recommendations':popular?'original-popular':''})));
+  const result=JSON.parse(studio.catalog_page(JSON.stringify({source_only:Boolean(endpoint),group:authored?'original-recommendations':popular?'original-popular':'',group_order:authored||popular})));
   const template=doc.createElement('template');template.innerHTML=result.html;
   const cards=[...template.content.querySelectorAll('[data-catalog-card]')];
   accountFeature(doc,cards.slice(0,8));
@@ -115,6 +116,17 @@ function classicShelf(doc,studio,meta){
       open.style.cssText=row.dataset.itemStyle||'';
       open.setAttribute('aria-label','Ver '+name);
       const img=card.querySelector('img');
+      if(doc.body.dataset.preset==='coal'&&row.closest('.classic-mobile')){
+        const frame=doc.createElement('div');frame.className='coal-game-frame';
+        const initials=doc.createElement('b');initials.textContent=name.split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase();frame.append(initials);
+        const cover=popular&&coalDemoCovers[name];
+        if(img||cover){
+          const art=img?img.cloneNode(true):doc.createElement('img');
+          if(cover)art.src='/media/objects/'+cover;
+          frame.append(art);
+        }
+        const title=doc.createElement('span');title.textContent=name;open.append(frame,title);return open;
+      }
       if(doc.body.dataset.preset==='flare'){
         const frame=doc.createElement('div');frame.className='flare-game-frame';
         if(img)frame.append(img.cloneNode(true));

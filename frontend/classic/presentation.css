@@ -108,3 +108,7 @@ body[data-preset=coal] [data-native-cards]>button span{font:600 12px var(--fb,Fi
 @media(max-width:768px){body[data-preset=coal] #hero .classic-mobile [data-fixture-only]:not(#inicio>*) [style*="font-variant-numeric: tabular-nums"]{font:700 30px/1.05 var(--fd,Oswald),sans-serif;font-variant-numeric:tabular-nums}}
 
 .classic-demo{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:2147483001;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.72);color:white;font:700 10.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.14em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);pointer-events:none}
+
+.coal-game-frame{position:relative;box-sizing:border-box!important;width:118px;height:157px;border-radius:16px;overflow:hidden;background:var(--br-tinta,#121110);color:var(--br-p,#ff5b14);display:flex;align-items:flex-end;padding:10px;border:1px solid rgba(255,255,255,.08)}
+.coal-game-frame b{font:700 40px/.85 var(--fd,Oswald),sans-serif}
+body[data-preset=coal] [data-native-cards]>button .coal-game-frame img{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;object-fit:cover;background:transparent}
