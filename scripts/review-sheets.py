@@ -114,3 +114,11 @@ for case in ("coal-lobby-mobile", "flare-lobby-desktop", "flare-lobby-mobile"):
             crop.paste(im.crop((228,60,988,98)),(0,i*38))
         buf=io.BytesIO();crop.save(buf,format="PNG",optimize=True)
         print("FLARE_STRIP "+base64.b64encode(buf.getvalue()).decode("ascii"))
+
+        offsets=[]
+        for offset in range(-25,26):
+            a=left.crop((410,68,1250,91))
+            b=right.crop((410+offset,68,1250+offset,91))
+            histogram=ImageChops.difference(a,b).convert("L").histogram()
+            offsets.append((sum(i*n for i,n in enumerate(histogram)),offset))
+        print("FLARE_TICKER_OFFSET",sorted(offsets)[:3])
