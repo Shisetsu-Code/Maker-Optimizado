@@ -65,3 +65,22 @@ for mode in ["desktop", "mobile"]:
                 im.thumbnail(cell,Image.Resampling.LANCZOS)
                 panel.paste(im,(x+col*cell[0],y+22))
     panel.save(output/("compare-"+mode+".jpg"),quality=76,optimize=True)
+
+# The three views under review stay readable without downloading every preset.
+target_pages = []
+for preset, mode in [("coal", "mobile"), ("flare", "desktop"), ("flare", "mobile")]:
+    width, height = (1440, 900) if mode == "desktop" else (393, 798)
+    page = Image.new("RGB", (width * 2 + 60, height + 110), "white")
+    draw = ImageDraw.Draw(page)
+    draw.text((20, 8), preset.capitalize() + " · " + ("escritorio" if mode == "desktop" else "móvil"), font=title, fill="black")
+    for index, (suffix, heading) in enumerate([("original", "Original"), ("maker", "Maker Optimizado")]):
+        x = 20 + index * (width + 20)
+        draw.text((x, 62), heading, font=label, fill="black")
+        with Image.open(source / f"{preset}-lobby-{mode}-{suffix}.png") as shot:
+            page.paste(shot, (x, 100))
+    target_pages.append(page)
+try:
+    target_pages[0].save(output / "Coal-Flare.pdf", save_all=True, append_images=target_pages[1:], resolution=120, quality=94)
+finally:
+    for page in target_pages:
+        page.close()

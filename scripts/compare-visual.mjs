@@ -89,14 +89,6 @@ try{
           await writeFile(out+'/'+id+'-layout.json',JSON.stringify(deviations,null,2));
           console.log('LAYOUT '+id+' '+JSON.stringify(deviations));
         }
-        if(view==='lobby'&&['coal','flare'].includes(preset)){
-          const inspect=target=>target.evaluate(body=>{
-            const doc=body.ownerDocument,win=doc.defaultView;
-            const elements=[...body.querySelectorAll('#hero-main,#quick-wheel,#game-rich-wilde-and-the-book-of-dead,[data-native-cards]>button:first-child img,#inicio .sc-interp,.bb0-7 image-slot')].filter(el=>el.getBoundingClientRect().height>0).slice(0,14);
-            return elements.map(el=>{const s=win.getComputedStyle(el),img=el.shadowRoot?.querySelector('.frame img')??(el.tagName==='IMG'?el:null),rect=el.getBoundingClientRect();return [el.id||el.innerText?.slice(0,22),rect.x,rect.y,rect.width,rect.height,s.font,s.getPropertyValue('--fd'),img?.getAttribute('src'),img?.naturalWidth,img?.style.cssText,el.shadowRoot?.querySelector('.frame')?.getAttribute('style')];});
-          });
-          console.log('NATIVE '+id+' '+JSON.stringify(await Promise.all([inspect(old.locator('body')),inspect(surface.locator('body'))])));
-        }
         // Compare the same position of the continuously scrolling winners strip.
         // The original advances half a pixel per animation frame; machine load changes its phase.
         if(preset==='flare'&&view==='lobby'){
