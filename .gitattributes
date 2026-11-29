@@ -1,0 +1,14 @@
+# Los recursos gráficos se conservan byte a byte (tests/media-integrity.test.mjs compara su hash con el
+# blob original). Sin esto, git con core.autocrlf=true (Windows) convierte los saltos de línea de los SVG.
+assets/** -text
+public/media/** -text
+public/fonts/** -text
+*.svg -text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.avif binary
+*.woff2 binary
+*.wasm binary
