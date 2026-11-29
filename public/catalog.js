@@ -73,13 +73,19 @@ function frameFlareArt(doc){
     if(!doc.defaultView)continue;
     track.dataset.tickerReady='true';
     track.style.transform='translateX(0)';
-    let animation,previousWidth;
-    new ResizeObserver(()=>{
-      const width=track.scrollWidth;
-      if(width===previousWidth)return;
-      previousWidth=width;animation?.cancel();
-      if(width)animation=track.animate([{transform:'translateX(0)'},{transform:'translateX(-'+width/2+'px)'}],{duration:width/60*1000,iterations:Infinity});
-    }).observe(track);
+    const win=doc.defaultView;
+    let offset=0,cycle=0,previousWidth=0;
+    const update=()=>{
+      if(!track.isConnected||doc!==win.document)return;
+      if(track.clientWidth){
+        if(track.clientWidth!==previousWidth){
+          previousWidth=track.clientWidth;cycle=track.scrollWidth/2;
+        }
+        if(cycle){offset=(offset+0.5)%cycle;track.style.transform='translateX(-'+offset+'px)';}
+      }
+      win.requestAnimationFrame(update);
+    };
+    win.requestAnimationFrame(update);
   }
   for(const img of doc.querySelectorAll('[data-classic-section] img[shape],.flare-game-frame>img')){
     if(img.parentElement.classList.contains('flare-slot'))continue;
