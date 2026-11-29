@@ -120,11 +120,10 @@ function classicShelf(doc,studio,meta){
         const frame=doc.createElement('div');frame.className='coal-game-frame';
         const initials=doc.createElement('b');initials.textContent=name.split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase();frame.append(initials);
         const cover=popular&&coalDemoCovers[name];
-        if(img||cover){
-          const art=img?img.cloneNode(true):doc.createElement('img');
-          if(cover)art.src='/media/objects/'+cover;
-          frame.append(art);
-        }
+        if(cover){
+          const art=doc.createElement('div');art.className='coal-demo-cover';
+          art.style.backgroundImage='url("/media/objects/'+cover+'")';frame.append(art);
+        }else if(img)frame.append(img.cloneNode(true));
         const title=doc.createElement('span');title.textContent=name;open.append(frame,title);return open;
       }
       if(doc.body.dataset.preset==='flare'){

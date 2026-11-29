@@ -116,3 +116,5 @@ body[data-preset=coal] [data-native-cards]>button .coal-game-frame img{position:
 body[data-preset=flare] .bb0-3{font:revert}
 
 body[data-preset=coal] [data-classic-shelf]{position:relative;z-index:1}
+
+.coal-demo-cover{position:absolute;inset:0;background-size:cover;background-position:center}
