@@ -106,3 +106,11 @@ for case in ("coal-lobby-mobile", "flare-lobby-desktop", "flare-lobby-mobile"):
         crop.paste(right.crop((0,702,393,798)),(393,0))
         buf=io.BytesIO();crop.save(buf,format="JPEG",quality=89)
         print("COAL_STRIP "+base64.b64encode(buf.getvalue()).decode("ascii"))
+
+    if case=="flare-lobby-desktop":
+        import base64,io
+        crop=Image.new("RGB",(760,114),"white")
+        for i,im in enumerate([left,right,delta]):
+            crop.paste(im.crop((228,60,988,98)),(0,i*38))
+        buf=io.BytesIO();crop.save(buf,format="PNG",optimize=True)
+        print("FLARE_STRIP "+base64.b64encode(buf.getvalue()).decode("ascii"))
