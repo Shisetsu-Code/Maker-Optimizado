@@ -84,3 +84,17 @@ try:
 finally:
     for page in target_pages:
         page.close()
+
+# Quantify remaining differences by horizontal band, including intensity.
+from collections import Counter
+from PIL import ImageChops
+for case in ("coal-lobby-mobile", "flare-lobby-desktop", "flare-lobby-mobile"):
+    with Image.open(source/(case+"-original.png")) as ref, Image.open(source/(case+"-maker.png")) as render:
+        left,right=ref.convert("RGB"),render.convert("RGB")
+        delta=ImageChops.difference(left,right)
+        bands=Counter()
+        for y in range(0,delta.height,32):
+            box=(0,y,delta.width,min(y+32,delta.height))
+            hist=ImageChops.lighter(ImageChops.lighter(*delta.crop(box).split()[:2]),delta.crop(box).split()[2]).histogram()
+            if sum(hist[1:]):bands[y]=[sum(hist[1:]),sum(hist[8:]),sum(hist[32:])]
+        print("BANDS",case,dict(bands))
