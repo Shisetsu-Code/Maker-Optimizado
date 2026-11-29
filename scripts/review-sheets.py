@@ -98,3 +98,11 @@ for case in ("coal-lobby-mobile", "flare-lobby-desktop", "flare-lobby-mobile"):
             hist=ImageChops.lighter(ImageChops.lighter(*delta.crop(box).split()[:2]),delta.crop(box).split()[2]).histogram()
             if sum(hist[1:]):bands[y]=[sum(hist[1:]),sum(hist[8:]),sum(hist[32:])]
         print("BANDS",case,dict(bands))
+
+    if case=="coal-lobby-mobile":
+        import base64,io
+        crop=Image.new("RGB",(786,96),"white")
+        crop.paste(left.crop((0,702,393,798)),(0,0))
+        crop.paste(right.crop((0,702,393,798)),(393,0))
+        buf=io.BytesIO();crop.save(buf,format="JPEG",quality=89)
+        print("COAL_STRIP "+base64.b64encode(buf.getvalue()).decode("ascii"))
