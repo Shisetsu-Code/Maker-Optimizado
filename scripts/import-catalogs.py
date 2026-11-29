@@ -146,6 +146,10 @@ def main():
             if item["asset"]:known[item["asset"]]=(item["title"],item["provider"],item["category"])
     for preset,group in SOURCES.items():
         if preset not in normalized:normalized[preset]=legacy(preset,group,known)
+    coal,coal_groups,*_=normalized["coal"]
+    popular=["ALMIGHTY REELS - Power of Zeus","Age of Olympus: Apollo","Zeus Divine Multipliers","Million Zeus","Rise of Olympus","Gates of Olympus","Sweet Bonanza","Fortune Tiger","Mahjong Ways","The Dog House Megaways"]
+    by_title={item["title"]:item["id"] for item in coal}
+    coal_groups.append({"id":"original-popular","title":"Populares","items":[by_title[name] for name in popular]})
     # The classic landing page features these games separately from its provider list.
     ember,collections,*_=normalized["ember"]
     names=["Rich Wilde and the Book of Dead","Aviator","Reactoonz","Rise of Olympus","Fire Joker","Legacy of Dead","Fortune Tiger","Fortune Ox"]

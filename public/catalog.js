@@ -83,8 +83,11 @@ function classicShelf(doc,studio,meta){
   const root=doc.querySelector('[data-classic-shelf]');
   if(doc.body.dataset.preset==='flare')frameFlareArt(doc);
   if(!root&&!doc.querySelector('.account-feature'))return;
-  const authored=!endpoint&&meta.groups.some(group=>group.id==='original-recommendations');
-  const result=JSON.parse(studio.catalog_page(JSON.stringify({source_only:Boolean(endpoint),group:authored?'original-recommendations':''})));
+  const selection=JSON.parse(studio.describe('lobby','')).catalog_selection;
+  const provisional=!endpoint&&selection?.games==null&&selection?.providers==null;
+  const authored=provisional&&meta.groups.some(group=>group.id==='original-recommendations');
+  const popular=provisional&&meta.groups.some(group=>group.id==='original-popular');
+  const result=JSON.parse(studio.catalog_page(JSON.stringify({source_only:Boolean(endpoint),group:authored?'original-recommendations':popular?'original-popular':''})));
   const template=doc.createElement('template');template.innerHTML=result.html;
   const cards=[...template.content.querySelectorAll('[data-catalog-card]')];
   accountFeature(doc,cards.slice(0,8));
