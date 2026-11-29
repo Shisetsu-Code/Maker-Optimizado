@@ -104,6 +104,25 @@ try{
           };
           await Promise.all([old.locator('body').evaluate(freeze),surface.locator('body').evaluate(freeze)]);
         }
+        if(view==='lobby'&&(preset==='flare'||(preset==='coal'&&name==='mobile'))){
+          const readStyles=body=>{
+            const doc=body.ownerDocument,win=doc.defaultView,result=[];
+            const texts=doc.body.dataset.preset==='coal'||doc.querySelector('#inicio')?['Inicio','SALDO REAL','Populares']:['Rich Wilde and the Book of Dead','1.750 jugando','Favoritos','›'];
+            for(const label of texts){
+              const nodes=[...doc.querySelectorAll('span,small,div,button,h1,h2')].filter(n=>n.textContent.trim()===label&&n.getBoundingClientRect().height>0);
+              for(const leaf of nodes.filter(n=>!nodes.some(k=>k!==n&&n.contains(k))).slice(0,3)){
+                const range=doc.createRange();range.selectNodeContents(leaf);
+                const rect=range.getBoundingClientRect(),chain=[];
+                for(let n=leaf;n&&chain.length<7;n=n.parentElement){
+                  const s=win.getComputedStyle(n);chain.push([n.localName,s.color,s.backgroundColor,s.font,s.lineHeight,s.opacity,s.transform,s.filter,s.backdropFilter,s.boxSizing]);
+                }
+                result.push([label,rect.x,rect.y,rect.width,rect.height,chain]);
+              }
+            }
+            return result;
+          };
+          console.log('STYLEPAIR '+id+' '+JSON.stringify(await Promise.all([old.locator('body').evaluate(readStyles),surface.locator('body').evaluate(readStyles)])));
+        }
         const before=await old.screenshot({animations:'disabled',path:out+'/'+id+'-original.png'});
         const after=await frame.screenshot({animations:'disabled',path:out+'/'+id+'-maker.png'});
         const difference=await measure.evaluate(async ([a,b])=>{
