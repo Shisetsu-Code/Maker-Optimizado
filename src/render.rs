@@ -377,7 +377,11 @@ pub fn document_with_appearance(
             render_node(&mut out, n, t, preview);
         }
     }
-    out.push_str("</main></body></html>");
+    out.push_str("</main>");
+    if classic.is_some() && matches!(preset, "coal" | "flare") {
+        out.push_str(r#"<div class="classic-demo" aria-label="Vista de demostración">DEMO</div>"#);
+    }
+    out.push_str("</body></html>");
     out
 }
 
