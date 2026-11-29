@@ -54,9 +54,10 @@ jobs:
         env:
           DEMO_ORIGIN: http://127.0.0.1:8787
           WRANGLER_SEND_METRICS: 'false'
+          RENDER_TOKEN: ci-render-token-0123456789abcdef
         run: |
           mkdir -p work
-          npm run dev >work/worker.log 2>&1 &
+          npm run dev -- --var RENDER_TOKEN:ci-render-token-0123456789abcdef >work/worker.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; tail -100 work/worker.log' EXIT
           for i in $(seq 1 120); do
@@ -66,3 +67,4 @@ jobs:
           curl -fsS "$DEMO_ORIGIN/api/v1/health"
           npm run test:runtime
           npm run test:browser
+          npm run test:platform

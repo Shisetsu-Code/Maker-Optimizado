@@ -18,7 +18,7 @@ pub struct Preset {
 use Font::{Condensed, Editorial as EditorialFont, System};
 use Layout::{Compact, Editorial, Immersive, Rail, Rooms, Top};
 
-pub const PRESETS: [Preset; 17] = [
+pub const PRESETS: [Preset; 20] = [
     Preset {
         id: "ember",
         name: "Ember Classic",
@@ -222,6 +222,43 @@ pub const PRESETS: [Preset; 17] = [
         font: EditorialFont,
         radius: 16,
         art: 6,
+    },
+    // Plantillas "signature" del Maker anterior (aureum.html, kitsune.html, orbit.html): misma paleta y hero.
+    Preset {
+        id: "aureum",
+        name: "Aureum",
+        accent: "#d5b77b",
+        background: "#101815",
+        surface: "#1b2520",
+        ink: "#f6efe2",
+        layout: Editorial,
+        font: EditorialFont,
+        radius: 14,
+        art: 0,
+    },
+    Preset {
+        id: "kitsune",
+        name: "Kitsune",
+        accent: "#ff624c",
+        background: "#120f18",
+        surface: "#211b27",
+        ink: "#fff3f0",
+        layout: Immersive,
+        font: Condensed,
+        radius: 16,
+        art: 6,
+    },
+    Preset {
+        id: "orbit",
+        name: "Orbit",
+        accent: "#79f5d0",
+        background: "#0a101e",
+        surface: "#141d30",
+        ink: "#eefdf8",
+        layout: Top,
+        font: System,
+        radius: 18,
+        art: 10,
     },
 ];
 

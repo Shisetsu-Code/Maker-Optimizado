@@ -35,6 +35,9 @@ fn preset(value: &str) -> Option<&'static str> {
         "fortunasjk" | "verdant" => "verdant",
         "ravenbet" | "crimson" => "crimson",
         "luckrex" | "onyx" => "onyx",
+        "aureum" => "aureum",
+        "kitsune" => "kitsune",
+        "orbit" => "orbit",
         _ => return None,
     })
 }

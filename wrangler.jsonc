@@ -12,5 +12,6 @@
     "not_found_handling": "none",
     "run_worker_first": ["/api", "/api/*"]
   },
+  // Secreto opcional RENDER_TOKEN (32+ caracteres): habilita POST /api/v1/site para el Publicador de la plataforma.
   "observability": { "enabled": true, "head_sampling_rate": 0.1 }
 }

@@ -47,3 +47,9 @@ Verificación gráfica: `npm run test:media` comprueba la integridad de todos lo
 Los catálogos se cargan por plantilla desde `public/catalogs/`. El motor Rust valida los registros, filtra, busca, pagina en lotes de 48 y aplica cambios persistentes a tarjetas por identificador estable; los favoritos, recientes y carruseles son estado de interacción local. El HTML autónomo incluye la primera página de la selección actual, con imágenes embebidas y sin motor de juego.
 
 Compatibilidad: la importación admite los formatos de ajustes y diseño anteriores, migra los campos conocidos y descarga un informe de las reglas sin correspondencia semántica. No se sobrescriben los archivos originales.
+
+## Integración con la plataforma
+
+- **Plantillas:** 20 presets. A los 17 se suman Aureum, Kitsune y Orbit, las plantillas "signature" del Maker anterior: misma paleta y hero. Sus tarjetas y catálogo vienen de Aurum, Crimson y Midnight.
+- **Modo Plataforma:** el portal abre el editor con `#plataforma=<origen>&token=ed_…`. El diseño se carga y se guarda en la plataforma (`/editor/v1/design`), no en el navegador. Cada guardado lleva `If-Match` con la revisión editada, así que si otra persona guardó antes, no se pisa. El token sale de la barra al leerlo. Prueba: `npm run test:platform`.
+- **Sitio publicado:** `POST /api/v1/site` (sólo con el secreto `RENDER_TOKEN`) arma el sitio con el mismo renderizador. Devuelve `index.html`, la página de mantenimiento, la hoja de estilos (sin estilos en línea), las licencias de las fuentes y la lista de imágenes de la biblioteca. Las marcas `data-site-*` conectan el login, la moneda y la grilla de juegos con el runtime de la plataforma.

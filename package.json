@@ -13,6 +13,7 @@
     "test:media": "node --test tests/media-integrity.test.mjs",
     "test:runtime": "node --test tests/runtime.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs",
+    "test:platform": "node --test tests/platform.test.mjs",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {

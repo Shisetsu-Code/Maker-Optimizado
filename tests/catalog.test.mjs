@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import init,{Studio} from '../public/wasm/maker_studio.js';
 await init({module_or_path:await readFile(new URL('../public/wasm/maker_studio_bg.wasm',import.meta.url))});
-test('17 data catalogues validate and paginate in Rust',async()=>{
+test('20 data catalogues validate and paginate in Rust',async()=>{
  const studio=new Studio();
  for(const preset of JSON.parse(studio.presets())){
    studio.dispatch(JSON.stringify({type:'switch',preset:preset.id}));

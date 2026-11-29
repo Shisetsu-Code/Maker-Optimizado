@@ -1,11 +1,14 @@
 import init,{Studio} from './wasm/maker_studio.js';
 import {load,save} from './storage.js';
+import {remoteFromHash,remoteLoad,remoteSave} from './remote.js';
 import {attachCatalog,catalogInput,catalogClick,exportCatalog} from './catalog.js';
 
 const $=id=>document.getElementById(id);
 const status=$('status'),frame=$('preview'),themeForm=$('theme'),appearanceForm=$('appearance'),inspector=$('inspector');
 let mediaIndex,mediaItems=[],mediaPage=0,mediaTarget=null,mediaToken=0;
 let studio,screen='lobby',selected='',editing=true,revision=null,queue=Promise.resolve(),conflict=false,dragged='',paintToken=0;
+// Modo Plataforma: el diseño se guarda en la plataforma (con una pausa corta para no subir en cada tecla).
+let remote=null,remoteTimer=0;
 const say=(message,error=false)=>{status.textContent=message;status.dataset.error=String(error);};
 const describe=()=>JSON.parse(studio.describe(screen,selected));
 const dispatch=action=>{
@@ -13,6 +16,7 @@ const dispatch=action=>{
   catch(error){say(String(error),true);}
 };
 function persist(){
+  if(remote)return persistRemote();
   if(conflict){say('Conflicto local: exportá el proyecto y recargá.',true);return;}
   let snapshot;
   try{snapshot=studio.snapshot();}catch(error){say(String(error),true);return;}
@@ -22,6 +26,21 @@ function persist(){
     try{revision=await save(snapshot,revision);say('Proyecto guardado localmente.');}
     catch(error){if(error.name==='ConflictError')conflict=true;say(error.message,true);}
   });
+}
+function persistRemote(){
+  if(conflict){say('No se guardó: exportá el proyecto y volvé a abrir el editor desde el portal.',true);return;}
+  say('Cambios sin guardar…');
+  clearTimeout(remoteTimer);
+  remoteTimer=setTimeout(()=>{
+    let snapshot;
+    try{snapshot=studio.snapshot();}catch(error){say(String(error),true);return;}
+    say('Guardando en la plataforma…');
+    queue=queue.catch(()=>{}).then(async()=>{
+      if(conflict)return;
+      try{revision=await remoteSave(remote,snapshot,revision);say('Guardado en la plataforma.');}
+      catch(error){if(error.name==='ConflictError'||error.name==='ExpiredError')conflict=true;say(error.message,true);}
+    });
+  },1200);
 }
 function download(text,type,name){
   const url=URL.createObjectURL(new Blob([text],{type}));
@@ -284,11 +303,21 @@ async function boot(){
     studio=new Studio();
     for(const p of JSON.parse(studio.presets()))$('preset').add(new Option(p.name,p.id));
     for(let i=0;i<12;i++)inspector.elements.art.add(new Option('Estilo '+(i+1),String(i)));
-    try{const saved=await load();revision=saved.revision;if(saved.json)studio.load(saved.json);}
-    catch(error){say('No se pudo recuperar el proyecto: '+String(error),true);conflict=true;}
+    try{remote=remoteFromHash();}catch(error){say(error.message,true);conflict=true;}
+    if(remote){
+      try{
+        const r=await remoteLoad(remote);revision=r.rev;
+        if(r.workspace)studio.load(JSON.stringify(r.workspace));
+        else if(r.template)studio.dispatch(JSON.stringify({type:'switch',preset:r.template}));
+        document.title=(r.casino?.name?r.casino.name+' · ':'')+'Maker Studio';
+      }catch(error){say(error.message,true);conflict=true;}
+    }else{
+      try{const saved=await load();revision=saved.revision;if(saved.json)studio.load(saved.json);}
+      catch(error){say('No se pudo recuperar el proyecto: '+String(error),true);conflict=true;}
+    }
     bind();$('preset').disabled=false;refresh();
     document.documentElement.dataset.ready='true';
-    if(!conflict)say('Motor Rust/WASM listo. Guardado local.');
+    if(!conflict)say(remote?'Editando el diseño del casino. Se guarda en la plataforma.':'Motor Rust/WASM listo. Guardado local.');
   }catch(error){say('No se pudo iniciar Maker: '+String(error),true);}
 }
 boot();

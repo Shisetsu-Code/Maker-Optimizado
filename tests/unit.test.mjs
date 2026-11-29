@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import init,{Studio} from '../public/wasm/maker_studio.js';
 await init({module_or_path:await readFile(new URL('../public/wasm/maker_studio_bg.wasm',import.meta.url))});
-test('WASM renders all 17 independent presets',()=>{
+test('WASM renders all 20 independent presets',()=>{
   const studio=new Studio(),presets=JSON.parse(studio.presets());
-  assert.equal(presets.length,17);
+  assert.equal(presets.length,20);
   for(const preset of presets){
     studio.dispatch(JSON.stringify({type:'switch',preset:preset.id}));
     assert.equal(JSON.parse(studio.describe('lobby','')).active,preset.id);

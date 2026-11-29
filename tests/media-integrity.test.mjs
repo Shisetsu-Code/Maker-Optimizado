@@ -32,8 +32,8 @@ test('Every original graphic is byte-preserved, deduplicated and indexed',{timeo
  }
  await verify(ROOT+'/objects',deployed);
  await verify('assets/archive',archived);
- assert.equal(Object.keys(defaults).length,17);
- assert.equal(index.collections.length,19);
+ assert.equal(Object.keys(defaults).length,20);
+ assert.equal(index.collections.length,22);
  for(const col of index.collections){
    assert.match(col.id,/^[a-z0-9-]{1,40}$/);
    const list=await readJson(ROOT+'/collections/'+col.id+'.json');

@@ -4,6 +4,22 @@ use serde_json::{Value, json};
 use worker::*;
 
 const MAX_REQUEST_BYTES: usize = 256 * 1024;
+/// Render del sitio publicado: el diseño completo con las imágenes propias del usuario.
+const MAX_SITE_BYTES: usize = 25 * 1024 * 1024;
+const FONT_LICENSES: [(&str, &str); 3] = [
+    (
+        "/fonts/licenses/archivo.txt",
+        include_str!("../public/fonts/licenses/archivo.txt"),
+    ),
+    (
+        "/fonts/licenses/barlow.txt",
+        include_str!("../public/fonts/licenses/barlow.txt"),
+    ),
+    (
+        "/fonts/licenses/oswald.txt",
+        include_str!("../public/fonts/licenses/oswald.txt"),
+    ),
+];
 
 fn json_response(value: Value, status: u16, head: bool) -> Result<Response> {
     let mut response = if head {
@@ -27,19 +43,19 @@ fn allow(methods: &str) -> Result<Response> {
     Ok(r)
 }
 async fn bounded_body(req: &mut Request) -> std::result::Result<Vec<u8>, u16> {
-    if let Ok(Some(length)) = req.headers().get("content-length") {
-        if length
-            .parse::<u64>()
-            .is_ok_and(|n| n > MAX_REQUEST_BYTES as u64)
-        {
-            return Err(413);
-        }
+    bounded_body_max(req, MAX_REQUEST_BYTES).await
+}
+async fn bounded_body_max(req: &mut Request, max: usize) -> std::result::Result<Vec<u8>, u16> {
+    if let Ok(Some(length)) = req.headers().get("content-length")
+        && length.parse::<u64>().is_ok_and(|n| n > max as u64)
+    {
+        return Err(413);
     }
     let mut stream = req.stream().map_err(|_| 400u16)?;
     let mut bytes = Vec::new();
     while let Some(chunk) = stream.next().await {
         let chunk = chunk.map_err(|_| 400u16)?;
-        if chunk.len() > MAX_REQUEST_BYTES.saturating_sub(bytes.len()) {
+        if chunk.len() > max.saturating_sub(bytes.len()) {
             return Err(413);
         }
         bytes.extend_from_slice(&chunk);
@@ -120,12 +136,106 @@ async fn handle(mut req: Request, env: Env) -> Result<Response> {
                 .set("x-content-type-options", "nosniff")?;
             Ok(response)
         }
+        "/api/v1/site" => {
+            if method != Method::Post {
+                return allow("POST");
+            }
+            site(&mut req, &env).await
+        }
         path if path == "/api" || path.starts_with("/api/") => {
             error("Ruta no encontrada.", 404, head)
         }
         _ => env.assets("ASSETS")?.fetch_request(req).await,
     }
 }
+/// Comparación en tiempo constante (mismo largo): no filtra cuánto del token coincide.
+fn same(a: &[u8], b: &[u8]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
+}
+
+/// Hash corto y estable para el nombre de la hoja de estilos (FNV-1a de 64 bits).
+fn short_hash(text: &str) -> String {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for b in text.bytes() {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    format!("{h:016x}")
+}
+
+/// `POST /api/v1/site` (sólo el Publicador de la plataforma, con `RENDER_TOKEN`): arma el sitio publicado
+/// de un diseño con el mismo renderizador que el editor.
+async fn site(req: &mut Request, env: &Env) -> Result<Response> {
+    let expected = env
+        .secret("RENDER_TOKEN")
+        .map(|s| s.to_string())
+        .or_else(|_| env.var("RENDER_TOKEN").map(|v| v.to_string()))
+        .ok()
+        .filter(|t| t.len() >= 32);
+    let Some(expected) = expected else {
+        return error("Ruta no encontrada.", 404, false);
+    };
+    let given = req.headers().get("authorization")?.unwrap_or_default();
+    if !same(given.as_bytes(), format!("Bearer {expected}").as_bytes()) {
+        return error("No autorizado.", 401, false);
+    }
+    let bytes = match bounded_body_max(req, MAX_SITE_BYTES).await {
+        Ok(b) => b,
+        Err(code) => return error("Solicitud inválida o demasiado grande.", code, false),
+    };
+    #[derive(serde::Deserialize)]
+    struct Site {
+        name: String,
+    }
+    #[derive(serde::Deserialize)]
+    struct Body {
+        workspace: Value,
+        site: Site,
+        template: Option<String>,
+    }
+    let Ok(body) = serde_json::from_slice::<Body>(&bytes) else {
+        return error("Solicitud inválida.", 400, false);
+    };
+    let Ok(workspace) = model::decode(&body.workspace.to_string()) else {
+        return error("Proyecto inválido.", 422, false);
+    };
+    let id = body
+        .template
+        .filter(|t| workspace.designs.contains_key(t))
+        .unwrap_or_else(|| workspace.active.clone());
+    let Some(design) = workspace.designs.get(&id) else {
+        return error("El proyecto no tiene ese diseño.", 422, false);
+    };
+    let title: String = body
+        .site
+        .name
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(80)
+        .collect();
+    let title = if title.trim().is_empty() {
+        design.theme.brand.clone()
+    } else {
+        title
+    };
+    let provisional = render::site(design, &workspace.appearance, &title, "/styles.css");
+    let sheet_path = format!("/styles-{}.css", short_hash(&provisional.stylesheet));
+    let pages = render::site(design, &workspace.appearance, &title, &sheet_path);
+    let mut files = serde_json::Map::new();
+    files.insert("/index.html".into(), Value::String(pages.index));
+    files.insert("/maintenance.html".into(), Value::String(pages.maintenance));
+    files.insert(sheet_path, Value::String(pages.stylesheet));
+    for (path, text) in FONT_LICENSES {
+        files.insert(path.into(), Value::String(text.into()));
+    }
+    let media = render::site_media(design, &workspace.appearance);
+    json_response(
+        json!({"ok":true,"template":id,"files":files,"media":media}),
+        200,
+        false,
+    )
+}
+
 #[event(fetch)]
 pub async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
     match handle(req, env).await {

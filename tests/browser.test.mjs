@@ -12,7 +12,7 @@ test('all presets, editing, mobile, persistence, export and conflict',{timeout:1
   await page.goto(origin);await page.locator('html[data-ready=true]').waitFor();
   const preview=page.frameLocator('#preview');
   const ids=await page.locator('#preset option').evaluateAll(options=>options.map(o=>o.value));
-  assert.equal(ids.length,17);
+  assert.equal(ids.length,20);
   for(const id of ids){await page.locator('#preset').selectOption(id);await preview.locator('#surface').waitFor();await page.locator('#status').filter({hasText:'guardado localmente'}).waitFor();}
   await page.locator('#preset').selectOption('ember');
   await page.locator('#outline [data-id=hero]').click();
@@ -35,7 +35,7 @@ test('all presets, editing, mobile, persistence, export and conflict',{timeout:1
  }finally{await browser.close();}
 });
 
-test('all 17 graphic presets, library selection and offline HTML',{timeout:180000},async()=>{
+test('all 20 graphic presets, library selection and offline HTML',{timeout:180000},async()=>{
  const browser=await chromium.launch({headless:true});
  try{
   const defaults=JSON.parse(await readFile('assets/preset-artwork.json','utf8'));
