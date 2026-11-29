@@ -157,7 +157,7 @@ test('export waits for session catalogue and respects an empty selection',async(
  }finally{await browser.close();}
 });
 
-test('Coal featured games come from the account',async()=>{
+test('Coal and Flare use only games authorized for the account',async()=>{
  const browser=await chromium.launch();
  try{
   const page=await browser.newPage();
@@ -171,5 +171,11 @@ test('Coal featured games come from the account',async()=>{
   const frame=page.frameLocator('#preview');await frame.locator('body[data-preset=coal] #catalog[data-catalog-ready=true]').waitFor();
   await frame.locator('.account-feature:visible h2').filter({hasText:'Juego de la cuenta'}).waitFor();
   assert.equal(await frame.locator('[data-fixture-only]').count(),0);
+  await page.locator('#preset').selectOption('flare');
+  await frame.locator('body[data-preset=flare] #catalog[data-catalog-ready=true]').waitFor();
+  const slots=frame.locator('.classic-desktop [data-slot-games]');
+  assert.deepEqual(await slots.locator('[data-game]').evaluateAll(nodes=>nodes.map(node=>node.dataset.game)),['item-authorized']);
+  assert.equal(await frame.locator('.flare-game-info small,[data-fixture-only]').count(),0);
+
  }finally{await browser.close();}
 });
