@@ -70,3 +70,11 @@ body[data-preset=flare] #hero .bgpass{padding-bottom:22px!important}
 .ember-original-tile:nth-child(6){--tile-a:#451a03;--tile-b:#f59e0b}
 .ember-original-tile:nth-child(7){--tile-a:#2e1065;--tile-b:#a78bfa}
 .ember-original-tile:nth-child(8){--tile-a:#4c0519;--tile-b:#fb7185}
+
+/* Brasa selects these two families when mounting the lobby. */
+body[data-preset=coal]{--fd:'Big Shoulders Display';--fb:Figtree}
+@font-face{font-family:Figtree;font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/figtree-variable-05ce657d.woff2) format('woff2')}
+body[data-preset=flare] [data-classic-section] img[shape]{background-color:rgba(127,127,127,.08)}
+body[data-preset=flare] [data-classic-section] img[shape=rect]{border-radius:0}
+body[data-preset=flare] #surface{font-family:Manrope,sans-serif;font-size:14px}
+body[data-preset=flare] [data-native-cards]>button img{border:0;box-sizing:border-box;aspect-ratio:3/4;height:auto;border-radius:6px}
