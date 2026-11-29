@@ -78,3 +78,10 @@ body[data-preset=flare] [data-classic-section] img[shape]{background-color:rgba(
 body[data-preset=flare] [data-classic-section] img[shape=rect]{border-radius:0}
 body[data-preset=flare] #surface{font-family:Manrope,sans-serif;font-size:14px}
 body[data-preset=flare] [data-native-cards]>button img{border:0;box-sizing:border-box;aspect-ratio:3/4;height:auto;border-radius:6px}
+
+.flare-game-frame{position:relative;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:var(--bb-surface,#efeff1)}
+body[data-preset=flare] [data-native-cards] .flare-game-frame img{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:rgba(127,127,127,.08)}
+.flare-game-info{display:flex;flex-direction:column;gap:2px;padding:0 2px}
+.flare-game-info small{display:flex;align-items:center;gap:5px;font:600 12px Manrope,sans-serif;color:var(--bb-text-3,#6b6c73)}
+.flare-game-info small::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--bb-acento,#0a0a0b)}
+@media(max-width:768px){body[data-preset=flare] .flare-game-info span{font-size:11px}.flare-game-info small{font-size:10px}}

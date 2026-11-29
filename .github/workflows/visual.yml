@@ -23,7 +23,9 @@ jobs:
           repository: Shisetsu-Code/Maker
           ref: 9bc456f6ed1b4344a0cf4fb2e84ca4791061ba10
           path: reference
-          sparse-checkout: public
+          sparse-checkout: |
+            public
+            src
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -44,12 +46,14 @@ jobs:
           npx --no-install playwright install --with-deps chromium
       - run: |
           mkdir -p work
-          python3 -m http.server 8788 --bind 127.0.0.1 --directory reference/public >work/reference.log 2>&1 &
+          python3 -m http.server 8789 --bind 127.0.0.1 --directory reference/public >work/reference-assets.log 2>&1 &
+          node scripts/serve-reference.mjs >work/reference.log 2>&1 &
           npm run dev >work/worker.log 2>&1 &
           for i in $(seq 1 180); do
             if curl -fsS http://127.0.0.1:8787/api/v1/health; then break; fi
             sleep 2
           done
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8788/muestra/games-cartas/slot-playngo/bookofdead.webp | cmp - reference/public/games-cartas/slot-playngo/bookofdead.webp
           node scripts/compare-visual.mjs
       - name: Build approval gallery from this revision
         if: ${{ always() && hashFiles('work/visual/comparison.json') != '' }}
