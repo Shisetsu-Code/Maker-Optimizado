@@ -104,3 +104,5 @@ body[data-preset=coal] #hero .classic-mobile>div{padding-bottom:26px!important}
 body[data-preset=coal] [data-native-cards]>button img{box-sizing:border-box;width:118px;height:157px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:var(--br-tinta,#121110)}
 body[data-preset=coal] [data-native-cards]>button span{font:600 12px var(--fb,Figtree),sans-serif}
 }
+
+@media(max-width:768px){body[data-preset=coal] #hero .classic-mobile [data-fixture-only]:not(#inicio>*) [style*="font-variant-numeric: tabular-nums"]{font:700 30px/1.05 var(--fd,Oswald),sans-serif;font-variant-numeric:tabular-nums}}

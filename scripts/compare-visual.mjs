@@ -97,6 +97,21 @@ try{
           });
           console.log('NATIVE '+id+' '+JSON.stringify(await Promise.all([inspect(old.locator('body')),inspect(surface.locator('body'))])));
         }
+        // Compare the same position of the continuously scrolling winners strip.
+        // The original advances half a pixel per animation frame; machine load changes its phase.
+        if(preset==='flare'&&view==='lobby'){
+          const freeze=body=>{
+            for(const track of body.querySelectorAll('[style*="will-change: transform"]')){
+              if(track.style.whiteSpace==='nowrap'&&track.style.gap==='28px'){
+                const style=body.ownerDocument.createElement('style');
+                track.dataset.compareTicker='true';
+                style.textContent='[data-compare-ticker]{transform:translateX(0)!important}';
+                body.ownerDocument.head.append(style);
+              }
+            }
+          };
+          await Promise.all([old.locator('body').evaluate(freeze),surface.locator('body').evaluate(freeze)]);
+        }
         const before=await old.screenshot({animations:'disabled',path:out+'/'+id+'-original.png'});
         const after=await frame.screenshot({animations:'disabled',path:out+'/'+id+'-maker.png'});
         const difference=await measure.evaluate(async ([a,b])=>{
