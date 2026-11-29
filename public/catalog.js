@@ -108,7 +108,18 @@ function classicShelf(doc,studio,meta){
   if(!root)return;
   root.hidden=!cards.length;
   for(const row of root.querySelectorAll('[data-native-cards]')){
-    const selected=cards.slice(0,Number(row.dataset.itemLimit)||0);
+    let available=cards;
+    if(row.hasAttribute('data-slot-games')){
+      const slots=JSON.parse(studio.catalog_page(JSON.stringify({category:'Slots',source_only:Boolean(endpoint)})));
+      template.innerHTML=slots.html;
+      available=[...template.content.querySelectorAll('[data-catalog-card]')];
+      if(provisional){
+        const start=available.findIndex(card=>card.querySelector('h3').textContent==='Shining Crown');
+        if(start>0)available=available.slice(start).concat(available.slice(0,start));
+      }
+      row.parentElement.hidden=!available.length;
+    }
+    const selected=available.slice(0,Number(row.dataset.itemLimit)||0);
     const count=row.parentElement.querySelector('[data-native-count]');
     if(count)count.textContent=String(selected.length);
     row.replaceChildren(...selected.map(card=>{

@@ -165,6 +165,20 @@ def compile_one(p, mobile, d):
         trigger['style']+=';border:0;padding:0'
         sanitize(support)
         h.append(support.extract())
+    if p=='flare':
+        second=promo.select('section')[1]
+        title,next_row=children(second)
+        items=children(next_row)
+        next_row['data-item-style']=items[0].get('style','')
+        next_row['data-item-limit']=str(len(items))
+        next_row['data-native-cards']=''
+        next_row['data-slot-games']=''
+        next_row.clear()
+        for control in title.select('button'):
+            control['data-shelf-action']=''
+        sanitize(second)
+        shelf=wrapper(s,[shelf,second])
+        shelf['style']='display:flex;flex-direction:column;gap:22px'
     sheet=[]
     for entry in d['styles']:
         href=entry['href'] or '';v=entry['css'] or ''
