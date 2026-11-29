@@ -85,3 +85,7 @@ body[data-preset=flare] [data-native-cards] .flare-game-frame img{position:absol
 .flare-game-info small{display:flex;align-items:center;gap:5px;font:600 12px Manrope,sans-serif;color:var(--bb-text-3,#6b6c73)}
 .flare-game-info small::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--bb-acento,#0a0a0b)}
 @media(max-width:768px){body[data-preset=flare] .flare-game-info span{font-size:11px}.flare-game-info small{font-size:10px}}
+
+/* Brasa's authored dimensions are content-box; individual tiles opt into border-box inline. */
+body[data-preset=coal] [data-classic-section] *,
+body[data-preset=coal] [data-classic-shelf] *{box-sizing:content-box}
