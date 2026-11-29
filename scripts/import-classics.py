@@ -69,6 +69,8 @@ def compile_one(p, mobile, d):
         h=wrapper(s,([children(app)[0]] if not mobile else [s.nav])+[kids[0]])
         hero=wrapper(s,[kids[1],wrapper(s,ads[:3],promo)])
         kids[1]['data-fixture-only']=''
+        track=kids[1].select_one('[style*="will-change: transform"]')
+        track['style']=re.sub(r'translateX\([^)]+\)', 'translateX(0px)', track['style'])
     else:
         kids=children(app);h=wrapper(s,[kids[0],kids[1]]+([kids[3]] if mobile else []))
         belt=s.select_one('#inicio');parent=belt.parent
