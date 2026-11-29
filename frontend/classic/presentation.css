@@ -98,3 +98,9 @@ body[data-preset=flare] #surface .flare-slot[style*="--art-ratio"]>img{
   width:calc(100% * max(1,var(--art-ratio) / var(--frame-ratio)));
   height:calc(100% * max(1,var(--frame-ratio) / var(--art-ratio)));object-fit:fill!important;
 }}
+
+@media(max-width:768px){
+body[data-preset=coal] #hero .classic-mobile>div{padding-bottom:26px!important}
+body[data-preset=coal] [data-native-cards]>button img{box-sizing:border-box;width:118px;height:157px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:var(--br-tinta,#121110)}
+body[data-preset=coal] [data-native-cards]>button span{font:600 12px var(--fb,Figtree),sans-serif}
+}
