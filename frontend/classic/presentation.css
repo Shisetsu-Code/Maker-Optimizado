@@ -89,3 +89,12 @@ body[data-preset=flare] [data-native-cards] .flare-game-frame img{position:absol
 /* Brasa's authored dimensions are content-box; individual tiles opt into border-box inline. */
 body[data-preset=coal] [data-classic-section] *,
 body[data-preset=coal] [data-classic-shelf] *{box-sizing:content-box}
+
+.flare-slot{container-type:size;position:relative;display:block;aspect-ratio:3/2;width:100%;height:100%;overflow:hidden;background:rgba(127,127,127,.08)}
+body[data-preset=flare] #surface .flare-slot>img{display:block;position:absolute;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);background:transparent;border:0;border-radius:0;max-width:none!important;width:100%;height:100%;object-fit:cover}
+@supports (width:calc(1px * (1px / 1px))){
+body[data-preset=flare] #surface .flare-slot[style*="--art-ratio"]>img{
+  --frame-ratio:calc(round(nearest,100cqw,1px) / max(1px,round(nearest,100cqh,1px)));
+  width:calc(100% * max(1,var(--art-ratio) / var(--frame-ratio)));
+  height:calc(100% * max(1,var(--frame-ratio) / var(--art-ratio)));object-fit:fill!important;
+}}

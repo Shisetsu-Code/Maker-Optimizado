@@ -64,9 +64,24 @@ function request(state,preview,offset=0){
 }
 // Display counts authored by the original Flare demonstration.
 const flareDemoAudience=new Map([["Rich Wilde and the Book of Dead","517"],["Fortune Tiger","928"],["Aviator","1.339"],["Book of Ra Deluxe","1.750"],["Shining Crown","2.161"],["Reactoonz","172"],["Jammin’ Jars","583"],["Sizzling Hot Deluxe","994"],["Fortune Ox","1.405"],["40 Super Hot","1.816"],["Rise of Olympus","2.227"],["Power of Olympus","238"]]);
+// Intrinsic sizes let the offline document reproduce the original framing before media load.
+const flareSizes={"6c3c014765f3f4cf36bcc5e8b99cb3c3572efbea.webp":[659,623],"5a3a6af9cf88da6ea036ddae7184581512d312a4.webp":[2879,1952],"64aa97e552f027c65aca83a68311b3d8b21ddeed.webp":[740,740],"e0c20883045d80c86ed1fec594c5368f4852478a.webp":[1094,1059],"b86a63ef2d9187f3b1a2086e1fcb6588b8699c8b.webp":[588,392],"c35404f3c4a50e24376dea59554be661a1b7f5c3.webp":[740,740],"bced3a505c90b295e30a6c749ba043d65a73e9f5.webp":[600,800],"5838f407e17892f42a6210429cce32b0a304ef8a.webp":[600,800],"6893270fb23d475f85b306c9602bb6077a9ad614.webp":[600,800],"d9695f648608a110b0439133a67de212eceb139f.webp":[600,800],"f02418e1e6ea2d9a15050d1511e268dad635530e.webp":[600,800],"e742dfceb799acd501cb67e1a69c3d05354f7ba5.webp":[600,800],"63d84fd31e8fe41f729029959304d648403e5a9d.webp":[600,800],"33e46aed7e15429ac1b5f7dcac8b115bbcd6b872.webp":[600,800],"8ab1178eda1d10724061f941d506ebe6daeac99b.webp":[600,800],"fb63a2f2d7ed63c81074fb08bede8a9e625343ef.webp":[600,800],"cf365cbe8b90604f7ec488cc5a87eab1e45dd253.webp":[600,800],"84296a075927f16835ef13cc01b6c04b6dcd5810.webp":[600,800],"04649a4a1c56e94893544fe892a95638da397dae.webp":[600,800],"e7d77efe6e2b6077a3ffaf4f12b40967ec10d2bd.webp":[600,800]};
+function frameFlareArt(doc){
+  for(const img of doc.querySelectorAll('[data-classic-section] img[shape],.flare-game-frame>img')){
+    if(img.parentElement.classList.contains('flare-slot'))continue;
+    const slot=doc.createElement('div');slot.className='flare-slot';
+    if(img.getAttribute('shape')==='rounded')slot.style.borderRadius=(Number(img.getAttribute('radius'))||12)+'px';
+    const setRatio=(width,height)=>{if(width&&height)slot.style.setProperty('--art-ratio',String(width/height));};
+    const seed=flareSizes[img.getAttribute('src')?.split('/').pop()];if(seed)setRatio(...seed);
+    if(img.complete)setRatio(img.naturalWidth,img.naturalHeight);
+    else img.addEventListener('load',()=>setRatio(img.naturalWidth,img.naturalHeight),{once:true});
+    img.before(slot);slot.append(img);
+  }
+}
 function classicShelf(doc,studio,meta){
   for(const summary of doc.querySelectorAll('[data-classic-summary]'))summary.textContent='Casino online con '+meta.total+' juegos de '+meta.providers.length+' proveedores.';
   const root=doc.querySelector('[data-classic-shelf]');
+  if(doc.body.dataset.preset==='flare')frameFlareArt(doc);
   if(!root&&!doc.querySelector('.account-feature'))return;
   const authored=!endpoint&&meta.groups.some(group=>group.id==='original-recommendations');
   const result=JSON.parse(studio.catalog_page(JSON.stringify({source_only:Boolean(endpoint),group:authored?'original-recommendations':''})));
@@ -98,6 +113,7 @@ function classicShelf(doc,studio,meta){
       const label=doc.createElement('span');label.textContent=name;open.append(label);return open;
     }));
   }
+  if(doc.body.dataset.preset==='flare')frameFlareArt(doc);
 }
 function resortFeatured(doc,state){
   const feature=doc.querySelector('[data-resort-featured]');if(!feature)return;
