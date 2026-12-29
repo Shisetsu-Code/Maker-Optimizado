@@ -16,6 +16,9 @@
     "test:platform": "node --test tests/platform.test.mjs",
     "deploy": "wrangler deploy"
   },
+  "overrides": {
+    "miniflare": { "ws": "8.23.0" }
+  },
   "devDependencies": {
     "wrangler": "4.168.0",
     "playwright": "1.65.1"
