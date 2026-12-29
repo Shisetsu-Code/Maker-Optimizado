@@ -52,4 +52,10 @@ Compatibilidad: la importación admite los formatos de ajustes y diseño anterio
 
 - **Plantillas:** 20 presets. A los 17 se suman Aureum, Kitsune y Orbit, las plantillas "signature" del Maker anterior: misma paleta y hero. Sus tarjetas y catálogo vienen de Aurum, Crimson y Midnight.
 - **Modo Plataforma:** el portal abre el editor con `#plataforma=<origen>&token=ed_…`. El diseño se carga y se guarda en la plataforma (`/editor/v1/design`), no en el navegador. Cada guardado lleva `If-Match` con la revisión editada, así que si otra persona guardó antes, no se pisa. El token sale de la barra al leerlo. Prueba: `npm run test:platform`.
-- **Sitio publicado:** `POST /api/v1/site` (sólo con el secreto `RENDER_TOKEN`) arma el sitio con el mismo renderizador. Devuelve `index.html`, la página de mantenimiento, la hoja de estilos (sin estilos en línea), las licencias de las fuentes y la lista de imágenes de la biblioteca. Las marcas `data-site-*` conectan el login, la moneda y la grilla de juegos con el runtime de la plataforma.
+- **Sitio publicado:** `POST /api/v1/site` requiere `Content-Type: application/json` y el secreto `RENDER_TOKEN` del publicador. El secreto debe tener al menos 32 caracteres y quedar sólo en el servidor. Sin él, la ruta responde 404 a los POST. Devuelve `index.html`, la página de mantenimiento, la hoja de estilos (sin estilos en línea), las licencias de las fuentes y la lista de imágenes de la biblioteca. Las marcas `data-site-*` conectan el login, la moneda y la grilla de juegos con el runtime de la plataforma.
+
+### Origen de la plataforma
+
+Por defecto se admite el mismo origen HTTPS de Maker. Para usar un portal externo, agregá su origen HTTPS exacto (esquema, host y puerto si corresponde, sin ruta ni barra final) a `PLATFORM_ORIGINS` en `public/remote.js` y a `connect-src` en `public/_headers`. No agregues comodines ni secretos. `node --test tests/remote.test.mjs` comprueba que ambas listas coincidan. En desarrollo, Maker abierto por HTTP en el equipo local también admite una plataforma de prueba en `http://127.0.0.1` con otro puerto.
+
+El editor muestra el destino de los guardados. Si el enlace es inválido o falla la carga remota, no abre el proyecto local. Volvé a entrar desde el portal para editar en la plataforma. Para trabajar localmente, abrí Maker sin el fragmento de edición.

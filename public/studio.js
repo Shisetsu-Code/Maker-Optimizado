@@ -297,20 +297,33 @@ function bind(){
   $('export-json').onclick=()=>{try{download(studio.snapshot(),'application/json','maker-project.json');}catch(error){say(String(error),true);}};
   $('export-html').onclick=async()=>{const view=screen,button=$('export-html');button.disabled=true;try{say('Preparando HTML autónomo…');download(await standaloneHtml(view),'text/html;charset=utf-8','maker-'+view+'.html');say('HTML exportado.');}catch(error){say(String(error),true);}finally{button.disabled=false;}};
 }
+function blockPlatform(message){
+  remote=null;
+  $('storage-mode').textContent='SIN CONEXIÓN';
+  $('storage-note').textContent='No se abrió ningún proyecto. Volvé a entrar desde el portal o abrí Maker sin el enlace para trabajar localmente.';
+  for(const control of document.querySelectorAll('button, input, select, textarea'))control.disabled=true;
+  say(message,true);
+  document.documentElement.dataset.ready='true';
+}
 async function boot(){
   try{
+    // Consumir el fragmento antes de esperar al motor. Un enlace inválido nunca abre IndexedDB.
+    try{remote=remoteFromHash();}catch(error){return blockPlatform(error.message);}
+    if(remote){
+      $('storage-mode').textContent='PLATAFORMA';
+      $('storage-note').textContent='Los diseños e imágenes se guardan en '+remote.origin+'.';
+    }
     await init();
     studio=new Studio();
     for(const p of JSON.parse(studio.presets()))$('preset').add(new Option(p.name,p.id));
     for(let i=0;i<12;i++)inspector.elements.art.add(new Option('Estilo '+(i+1),String(i)));
-    try{remote=remoteFromHash();}catch(error){say(error.message,true);conflict=true;}
     if(remote){
       try{
         const r=await remoteLoad(remote);revision=r.rev;
         if(r.workspace)studio.load(JSON.stringify(r.workspace));
         else if(r.template)studio.dispatch(JSON.stringify({type:'switch',preset:r.template}));
         document.title=(r.casino?.name?r.casino.name+' · ':'')+'Maker Studio';
-      }catch(error){say(error.message,true);conflict=true;}
+      }catch(error){return blockPlatform(error.message || String(error));}
     }else{
       try{const saved=await load();revision=saved.revision;if(saved.json)studio.load(saved.json);}
       catch(error){say('No se pudo recuperar el proyecto: '+String(error),true);conflict=true;}

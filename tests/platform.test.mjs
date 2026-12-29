@@ -33,6 +33,8 @@ test('platform mode: loads, saves with If-Match, detects conflicts and expiry',{
   await page.goto(`${origin}/#plataforma=${encodeURIComponent(fake.url)}&token=${TOKEN}`);
   await page.locator('html[data-ready=true]').waitFor();
   assert.equal(new URL(page.url()).hash,'','el token sale de la barra');
+  assert.equal(await page.locator('#storage-mode').textContent(),'PLATAFORMA');
+  assert.ok((await page.locator('#storage-note').textContent()).includes(fake.url));
   assert.equal(await page.locator('#preset').inputValue(),'kitsune','sin diseño guardado arranca con la plantilla del casino');
   assert.match(await page.title(),/Pampa Royal/);
   await page.locator('#status').filter({hasText:'Se guarda en la plataforma'}).waitFor();
@@ -61,11 +63,21 @@ test('platform mode: loads, saves with If-Match, detects conflicts and expiry',{
   await again.goto(`${origin}/#plataforma=${encodeURIComponent(fake.url)}&token=${TOKEN}`);
   await again.locator('html[data-ready=true]').waitFor();
   await again.locator('#status').filter({hasText:'venció'}).waitFor();
+  assert.ok(await again.locator('#import').isDisabled());
   // Enlace inválido (página nueva: un cambio sólo de fragmento no recarga).
   const bad=await browser.newPage();
+  await bad.addInitScript(()=>{
+    window.localOpens=0;
+    const open=IDBFactory.prototype.open;
+    IDBFactory.prototype.open=function(...args){window.localOpens++;return open.apply(this,args);};
+  });
   await bad.goto(`${origin}/#plataforma=javascript:alert(1)&token=${TOKEN}`);
   await bad.locator('html[data-ready=true]').waitFor();
   await bad.locator('#status').filter({hasText:'no es válido'}).waitFor();
+  assert.equal(new URL(bad.url()).hash,'');
+  assert.equal(await bad.evaluate(()=>window.localOpens),0);
+  assert.ok(await bad.locator('#export-json').isDisabled());
+  assert.ok(await bad.locator('#preset').isDisabled());
   assert.deepEqual(errors,[]);
  }finally{await browser.close();fake.server.close();}
 });

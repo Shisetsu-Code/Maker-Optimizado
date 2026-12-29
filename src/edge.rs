@@ -32,6 +32,10 @@ fn json_response(value: Value, status: u16, head: bool) -> Result<Response> {
     headers.set("cache-control", "no-store")?;
     headers.set("x-content-type-options", "nosniff")?;
     headers.set("referrer-policy", "no-referrer")?;
+    headers.set(
+        "content-security-policy",
+        "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    )?;
     Ok(response.with_status(status))
 }
 fn error(message: &str, status: u16, head: bool) -> Result<Response> {
@@ -134,6 +138,9 @@ async fn handle(mut req: Request, env: Env) -> Result<Response> {
             response
                 .headers_mut()
                 .set("x-content-type-options", "nosniff")?;
+            response
+                .headers_mut()
+                .set("referrer-policy", "no-referrer")?;
             Ok(response)
         }
         "/api/v1/site" => {
@@ -178,6 +185,11 @@ async fn site(req: &mut Request, env: &Env) -> Result<Response> {
     let given = req.headers().get("authorization")?.unwrap_or_default();
     if !same(given.as_bytes(), format!("Bearer {expected}").as_bytes()) {
         return error("No autorizado.", 401, false);
+    }
+    let content_type = req.headers().get("content-type")?.unwrap_or_default();
+    let media_type = content_type.split(';').next().unwrap_or_default().trim();
+    if !media_type.eq_ignore_ascii_case("application/json") {
+        return error("Se requiere application/json.", 415, false);
     }
     let bytes = match bounded_body_max(req, MAX_SITE_BYTES).await {
         Ok(b) => b,

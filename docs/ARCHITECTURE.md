@@ -1,7 +1,7 @@
 # Architecture
 
 - model.rs: strict schema, stable IDs, image/style/size limits, validation.
-- presets.rs: 17 declarative themes and default component trees.
+- presets.rs: 20 declarative themes and default component trees.
 - editor.rs: atomic commands, per-template/per-screen state, bounded undo/redo.
 - render.rs: escaped text and validated style values, shared standalone HTML renderer.
 - browser.rs: small WASM interface with metadata-only inspection.
@@ -9,12 +9,17 @@
 - frontend/surface.css: original responsive styling, compiled into renderer.
 - public/studio.js: browser-only DOM, sandbox preview, image compression, downloads.
 - public/storage.js: IndexedDB revision compare-and-swap.
+- public/remote.js: platform origin checks, edit sessions and conditional saves.
 - public/studio.css: editor chrome.
 - tests: native model, browser WASM, Workers HTTP, and actual browser.
 
-No arbitrary HTML, JS, CSS or remote image URLs enter the model. Preview is an iframe with same-origin access for inspection but without script permissions. Standalone exports use a restrictive meta CSP. The remote API has no persistent storage. Images remain private to the browser. History shares raster strings via Rc; mutations are validated before committing.
+No arbitrary HTML, JS, CSS or remote image URLs enter the model. Preview is an iframe with same-origin access for inspection but without script permissions. Standalone exports use a restrictive meta CSP. History shares raster strings via Rc; mutations are validated before committing.
 
-Cloudflare serves static resources directly; the API is stateless and does not require D1, KV, R2, Durable Objects, Queues or paid add-ons. Future remote publishing should use authenticated metadata in D1 and hash-addressed R2 assets, optimistic concurrency, tenant isolation and explicit quotas. It is not part of this implementation.
+Cloudflare serves static resources directly. The Maker API is stateless. Its publisher route accepts authenticated JSON requests up to 25 MiB and returns rendered files to the caller. The publisher keeps the render secret server-side, separate from browser edit sessions.
+
+In local mode the workspace and its images stay in IndexedDB. In platform mode the browser loads and saves the full workspace, including custom images, through the configured platform. It clears the URL fragment before WebAssembly initialization and rejects ambiguous links. Failed platform startup never falls back to IndexedDB. The platform must enforce session scope, expiration, tenant permissions and revision checks on the server.
+
+The browser accepts exact trusted HTTPS origins and allows HTTP loopback for local development only. Requests omit cookies, refuse redirects and time out after 60 seconds. The browser reads at most 24 MiB per design response and 64 KiB per save receipt or error. Each write includes the last validated, nonnegative integer revision in `If-Match`.
 
 Reproducibility: Rust version and direct dependencies are exact. Both lockfiles are committed from the first verification run. CI checks their presence and builds with --locked / npm ci. Dependabot proposes updates, not automatic deployments. No claim of zero defects or performance improvements without measurements.
 

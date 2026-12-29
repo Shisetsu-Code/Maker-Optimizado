@@ -39,7 +39,7 @@
 <section class="workspace" aria-label="Vista previa">
   <div class="canvas-toolbar"><div><span class="dot"></span><strong>Vista previa</strong></div><div class="view-tabs"><button data-size="desktop" aria-pressed="true">PC</button><button data-size="tablet" aria-pressed="false">Tablet</button><button data-size="mobile" aria-pressed="false">Móvil</button></div><button id="mode" aria-pressed="true">Editar</button><button id="full-preview">Mostrar diseño</button><button id="exit-preview" type="button">Salir de vista completa</button></div>
   <div class="canvas" id="canvas" data-size="desktop"><iframe id="preview" title="Vista previa del diseño" sandbox="allow-same-origin"></iframe></div>
-  <div class="status-line"><span id="status" role="status">Cargando motor Rust…</span><span>LOCAL · SIN APUESTAS</span></div>
+  <div class="status-line"><span id="status" role="status">Cargando motor Rust…</span><span id="storage-mode">LOCAL · SIN APUESTAS</span></div>
 </section>
 <aside class="sidebar right" aria-label="Inspector">
   <div class="panel-head"><span>PROPIEDADES</span><strong>Inspector</strong></div>
@@ -67,7 +67,7 @@
     <button type="button" id="add-tile" hidden>Añadir tarjeta</button>
     <button type="button" id="restore-component">Restaurar elemento</button><button type="button" id="delete" class="danger">Eliminar componente</button>
   </form>
-  <p class="note">Los diseños e imágenes se guardan en este navegador. Exportá una copia para conservarlos.</p>
+  <p class="note" id="storage-note">Los diseños e imágenes se guardan en este navegador. Exportá una copia para conservarlos.</p>
 </aside>
 </main>
 <dialog id="media-dialog" aria-labelledby="media-title"><div class="media-head"><h2 id="media-title">Biblioteca gráfica</h2><button id="close-library" type="button">Cerrar</button></div><label>Colección<select id="media-collection"></select></label><div id="media-grid" aria-label="Imágenes"></div><div class="media-pagination"><button id="media-prev" type="button">Anterior</button><span id="media-page"></span><button id="media-next" type="button">Siguiente</button></div></dialog>

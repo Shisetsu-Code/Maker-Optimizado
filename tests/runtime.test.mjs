@@ -9,12 +9,16 @@ test('site render for the platform publisher',{skip:!render&&'falta RENDER_TOKEN
   const studio=new Studio();studio.dispatch(JSON.stringify({type:'switch',preset:'aureum'}));
   const workspace=JSON.parse(studio.snapshot());studio.free();
   const post=(body,token=render,headers={})=>fetch(origin+'/api/v1/site',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json',...headers},body:typeof body==='string'?body:JSON.stringify(body)});
-  assert.equal((await post({workspace,site:{name:'X'}},'x'.repeat(40))).status,401);
+  const unauthorized=await post({workspace,site:{name:'X'}},'x'.repeat(40),{'content-type':'text/plain'});
+  assert.equal(unauthorized.status,401);
+  assert.equal(unauthorized.headers.get('cache-control'),'no-store');
+  assert.match(unauthorized.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+  assert.equal((await post('{}',render,{'content-type':'text/plain'})).status,415);
   assert.equal((await fetch(origin+'/api/v1/site')).status,405);
   assert.equal((await post('no es json')).status,400);
   assert.equal((await post({workspace:{version:99},site:{name:'X'}})).status,422);
   assert.equal((await post('x'.repeat(26*1024*1024))).status,413);
-  const r=await post({workspace,site:{name:'Pampa <Royal>'},template:'aureum'});
+  const r=await post({workspace,site:{name:'Pampa <Royal>'},template:'aureum'},render,{'content-type':'application/json; charset=utf-8'});
   assert.equal(r.status,200);
   const out=await r.json();
   assert.equal(out.template,'aureum');
@@ -34,6 +38,8 @@ const origin=process.env.DEMO_ORIGIN||'http://127.0.0.1:8787';
 test('Worker HTTP contract and static assets',async()=>{
   const root=await fetch(origin);assert.equal(root.status,200);assert.match(await root.text(),/Maker Studio/);
   const health=await fetch(origin+'/api/v1/health');assert.equal(health.status,200);assert.equal((await health.json()).runtime,'rust-wasm');
+  assert.match(health.headers.get('content-security-policy'),/default-src 'none'/);
+  assert.equal(health.headers.get('x-content-type-options'),'nosniff');
   const templates=await fetch(origin+'/api/v1/templates');assert.equal((await templates.json()).templates.length,20);
   assert.equal((await fetch(origin+'/api/unknown')).status,404);
   assert.equal((await fetch(origin+'/api/v1/health',{method:'POST'})).status,405);
@@ -42,5 +48,6 @@ test('Worker HTTP contract and static assets',async()=>{
   assert.equal((await fetch(origin+'/api/v1/validate',{method:'POST',body:'{}'})).status,422);
   assert.equal((await fetch(origin+'/api/v1/preview?template=absent')).status,404);
   const preview=await fetch(origin+'/api/v1/preview?template=ivory&view=panel');assert.equal(preview.status,200);assert.match(await preview.text(),/Panel de administración/);
+  assert.equal(preview.headers.get('referrer-policy'),'no-referrer');
   const wasm=await fetch(origin+'/wasm/maker_studio_bg.wasm');assert.equal(wasm.status,200);assert.match(wasm.headers.get('content-type'),/application\/wasm/);
 });
